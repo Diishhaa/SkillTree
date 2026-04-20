@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic
+matplotlib
+numpy
+python-multipart
+cors
