@@ -1,8 +1,8 @@
 fastapi
-uvicorn
+uvicorn[standard]
 sqlalchemy
-pydantic
-matplotlib
-numpy
+pydantic[email]
+bcrypt<4.1
+passlib[bcrypt]
+python-jose[cryptography]
 python-multipart
-cors
