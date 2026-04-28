@@ -78,7 +78,11 @@ export default function Topic() {
           <p className="pixel-copy">{topic.description}</p>
         </div>
 
-        <VideoPlayer url={topic.youtube_url} />
+        {(topic.videos?.length ? topic.videos : [{ embed_url: topic.youtube_url, title: topic.title }]).map(
+          (video) => (
+            <VideoPlayer key={video.id || video.embed_url} video={video} />
+          ),
+        )}
 
         <section className="pixel-panel stack-md">
           <span className="section-title">MASTERY LEVEL</span>

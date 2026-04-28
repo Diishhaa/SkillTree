@@ -7,11 +7,24 @@ class QuestionOut(BaseModel):
     options: list[str]
 
 
+class VideoOut(BaseModel):
+    id: int
+    title: str
+    description: str | None = None
+    provider: str
+    external_id: str | None = None
+    embed_url: str
+    thumbnail_url: str | None = None
+    duration_seconds: int | None = None
+    order_index: int
+
+
 class TopicOut(BaseModel):
     id: int
     title: str
     description: str
-    youtube_url: str
+    youtube_url: str | None = None
+    videos: list[VideoOut]
     mastery: float
     questions: list[QuestionOut]
 

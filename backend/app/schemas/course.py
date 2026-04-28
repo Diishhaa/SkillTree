@@ -4,7 +4,8 @@ from pydantic import BaseModel, ConfigDict
 class CourseTopicOut(BaseModel):
     id: int
     title: str
-    youtube_url: str
+    youtube_url: str | None = None
+    video_count: int = 0
     mastery: float
     unlocked: bool
 

@@ -16,7 +16,7 @@ def get_courses_for_user(db: Session, user_id: int) -> list[dict]:
     progress_lookup = _topic_progress_lookup(db, user_id)
     courses = (
         db.query(Course)
-        .options(joinedload(Course.modules).joinedload(Module.topics))
+        .options(joinedload(Course.modules).joinedload(Module.topics).joinedload(Topic.videos))
         .order_by(Course.id)
         .all()
     )
@@ -32,7 +32,8 @@ def get_courses_for_user(db: Session, user_id: int) -> list[dict]:
                     {
                         "id": topic.id,
                         "title": topic.title,
-                        "youtube_url": topic.youtube_url,
+                        "youtube_url": topic.videos[0].embed_url if topic.videos else topic.youtube_url,
+                        "video_count": len(topic.videos),
                         "mastery": round(progress.mastery if progress else 0.0, 4),
                         "unlocked": progress.unlocked if progress else False,
                     }

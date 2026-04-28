@@ -23,6 +23,12 @@ class Topic(Base):
         cascade="all, delete-orphan",
         order_by="Question.id",
     )
+    videos = relationship(
+        "Video",
+        back_populates="topic",
+        cascade="all, delete-orphan",
+        order_by="Video.order_index",
+    )
     progress = relationship("UserTopicProgress", back_populates="topic", cascade="all, delete-orphan")
 
 

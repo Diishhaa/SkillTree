@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: skilltree-postgres
+    environment:
+      POSTGRES_DB: skilltree
+      POSTGRES_USER: skilltree
+      POSTGRES_PASSWORD: skilltree
+    ports:
+      - "5432:5432"
+    volumes:
+      - skilltree_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skilltree -d skilltree"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: skilltree-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://skilltree:skilltree@postgres:5432/skilltree
+      JWT_SECRET: change-this-dev-secret-before-deploy
+      FRONTEND_ORIGIN: http://localhost:5173
+      AUTO_CREATE_TABLES: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head &&
+             python app/seed.py &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: skilltree-frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  skilltree_postgres_data:

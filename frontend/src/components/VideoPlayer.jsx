@@ -1,4 +1,11 @@
-export default function VideoPlayer({ url }) {
+export default function VideoPlayer({ video, url }) {
+  const sourceUrl = video?.embed_url || url;
+  const title = video?.title || "SkillTree lesson";
+
+  if (!sourceUrl) {
+    return null;
+  }
+
   return (
     <div className="topic-video">
       <div style={{ position: "relative", paddingBottom: "56.25%", height: 0, overflow: "hidden" }}>
@@ -11,11 +18,11 @@ export default function VideoPlayer({ url }) {
             height: "100%",
             border: "3px solid var(--pixel-border)",
           }}
-          src={url}
+          src={sourceUrl}
           frameBorder="0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
-          title="SkillTree lesson"
+          title={title}
         />
       </div>
     </div>

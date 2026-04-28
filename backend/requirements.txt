@@ -1,6 +1,9 @@
 fastapi
 uvicorn[standard]
 sqlalchemy
+psycopg[binary]
+python-dotenv
+alembic
 pydantic[email]
 bcrypt<4.1
 passlib[bcrypt]

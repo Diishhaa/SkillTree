@@ -8,7 +8,7 @@ from ..models.database import get_db
 from ..models.progress import UserTopicProgress
 from ..models.topic import Topic
 from ..models.user import User
-from ..schemas.topic import MasteryResponse, QuestionOut, QuizSubmission, TopicOut
+from ..schemas.topic import MasteryResponse, QuestionOut, QuizSubmission, TopicOut, VideoOut
 from ..services.auth_service import get_current_user
 from ..services.bkt_service import is_mastered, update_mastery_sequence
 
@@ -69,12 +69,27 @@ def get_topic(
         QuestionOut(id=question.id, question_text=question.question_text, options=json.loads(question.options))
         for question in _ordered_questions(topic)
     ]
+    videos = [
+        VideoOut(
+            id=video.id,
+            title=video.title,
+            description=video.description,
+            provider=video.provider,
+            external_id=video.external_id,
+            embed_url=video.embed_url,
+            thumbnail_url=video.thumbnail_url,
+            duration_seconds=video.duration_seconds,
+            order_index=video.order_index,
+        )
+        for video in topic.videos
+    ]
 
     return TopicOut(
         id=topic.id,
         title=topic.title,
         description=topic.description,
-        youtube_url=topic.youtube_url,
+        youtube_url=videos[0].embed_url if videos else topic.youtube_url,
+        videos=videos,
         mastery=round(progress.mastery, 4),
         questions=questions,
     )

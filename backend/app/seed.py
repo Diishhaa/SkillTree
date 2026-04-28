@@ -1,3 +1,4 @@
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -9,10 +10,12 @@ from app.models.database import Base, SessionLocal, engine
 from app.models.progress import UserTopicProgress
 from app.models.topic import Question, Topic
 from app.models.user import User
+from app.models.video import Video
 
 
-def seed() -> None:
-    Base.metadata.drop_all(bind=engine)
+def seed(reset: bool = False) -> None:
+    if reset:
+        Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
 
     db = SessionLocal()
@@ -23,14 +26,15 @@ def seed() -> None:
             description="Learn the core building blocks of the web through HTML, CSS, and JavaScript topics.",
             thumbnail_url=None,
         )
-        db.add(course)
+        db.merge(course)
 
         modules = [
             Module(id=1, course_id=1, title="HTML Basics", order_index=1),
             Module(id=2, course_id=1, title="CSS Basics", order_index=2),
             Module(id=3, course_id=1, title="JavaScript Basics", order_index=3),
         ]
-        db.add_all(modules)
+        for module in modules:
+            db.merge(module)
 
         topics = [
             Topic(
@@ -134,7 +138,36 @@ def seed() -> None:
                 xp_reward=50,
             ),
         ]
-        db.add_all(topics)
+        for topic in topics:
+            db.merge(topic)
+
+        video_specs = [
+            (1, "What is HTML?", "UB1O30fR-EE", "https://www.youtube.com/embed/UB1O30fR-EE"),
+            (2, "HTML Tags & Structure", "salY_Sm6mv4", "https://www.youtube.com/embed/salY_Sm6mv4"),
+            (3, "HTML Forms", "fNcJuPIZ2WE", "https://www.youtube.com/embed/fNcJuPIZ2WE"),
+            (4, "Introduction to CSS", "yfoY53QXEnI", "https://www.youtube.com/embed/yfoY53QXEnI"),
+            (5, "CSS Box Model", "rIO5326FgPE", "https://www.youtube.com/embed/rIO5326FgPE"),
+            (6, "CSS Flexbox", "JJSoEo8JSnc", "https://www.youtube.com/embed/JJSoEo8JSnc"),
+            (7, "Intro to JavaScript", "hdI2bqOjy3c", "https://www.youtube.com/embed/hdI2bqOjy3c"),
+            (8, "Variables & Data Types", "edlFjlzxkSI", "https://www.youtube.com/embed/edlFjlzxkSI"),
+            (9, "Functions in JS", "xUI5Tsl2JpY", "https://www.youtube.com/embed/xUI5Tsl2JpY"),
+            (10, "DOM Manipulation", "0ik6X4DJKCc", "https://www.youtube.com/embed/0ik6X4DJKCc"),
+        ]
+        videos = [
+            Video(
+                id=topic_id,
+                topic_id=topic_id,
+                title=title,
+                provider="youtube",
+                external_id=external_id,
+                embed_url=embed_url,
+                thumbnail_url=f"https://img.youtube.com/vi/{external_id}/hqdefault.jpg",
+                order_index=1,
+            )
+            for topic_id, title, external_id, embed_url in video_specs
+        ]
+        for video in videos:
+            db.merge(video)
 
         question_specs = [
             (1, "What does HTML stand for?", ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Transfer Markup Language", "Home Tool Markup Language"], 0),
@@ -179,13 +212,17 @@ def seed() -> None:
             )
             for index, (topic_id, question_text, options, correct_index) in enumerate(question_specs, start=1)
         ]
-        db.add_all(questions)
+        for question in questions:
+            db.merge(question)
         db.commit()
 
-        print(f"Seeding complete. {len(topics)} topics, {len(questions)} questions inserted.")
+        print(f"Seeding complete. {len(topics)} topics, {len(videos)} videos, {len(questions)} questions inserted.")
     finally:
         db.close()
 
 
 if __name__ == "__main__":
-    seed()
+    parser = argparse.ArgumentParser(description="Seed SkillTree course content.")
+    parser.add_argument("--reset", action="store_true", help="Drop all tables before seeding.")
+    args = parser.parse_args()
+    seed(reset=args.reset)
